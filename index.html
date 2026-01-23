@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulir Calon Pelanggan</title>
+
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2196f3">
+
+<link rel="icon" href="./logo.png">
+<link rel="apple-touch-icon" href="./logo.png">
+<link rel="shortcut icon" href="./logo.png">
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+.container{
+    max-width:720px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:14px;
+}
+h2,h3{text-align:center;margin:6px 0}
+label{font-weight:bold;margin-top:10px;display:block}
+input{
+    width:100%;
+    padding:8px;
+    margin-top:4px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+.row{display:flex;gap:10px}
+.row .col{flex:1}
+button{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    background:#2196f3;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+button.copy{
+    background:#4caf50;
+}
+button.print{
+    background:#ff9800;
+}
+button:hover{opacity:0.9}
+#hasil{
+    white-space:pre-wrap;
+    background:#f9f9f9;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+    display:none;
+}
+hr{margin:15px 0}
+@media print {
+    body {
+        background: #fff;
+        padding: 0;
+    }
+
+    /* Sembunyikan semua */
+    body * {
+        visibility: hidden;
+    }
+
+    /* Tampilkan hanya hasil */
+    #hasil, #hasil * {
+        visibility: visible;
+    }
+
+    /* Posisi hasil di kiri atas */
+    #hasil {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border-radius: 0;
+        background: #fff;
+        padding: 0;
+    }
+}
+@media print {
+
+  @page {
+    size: A4;
+    margin: 1.5cm;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  /* Sembunyikan semua */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Tampilkan hasil */
+  #hasil,
+  #hasil * {
+    visibility: visible;
+  }
+
+  #hasil {
+    display: block;
+
+    /* tengah horizontal */
+    margin: 0 auto;
+
+    /* JANGAN pakai margin-top besar */
+    padding-top: 0.5cm;
+
+    width: 100%;
+    max-width: 16.5cm;
+
+    /* ukuran font AMAN 1 HALAMAN */
+    font-size: 12pt;
+    line-height: 1.5;
+
+    white-space: pre-wrap;
+    background: #fff;
+
+    /* PAKSA 1 HALAMAN */
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h3>Formulir Calon Pelanggan</h3>
+<h3>PT. Fortunet Milennia Sukses</h3>
+<hr>
+<h3>PASTE DATA PSB DARI ADMIN</h3>
+
+<textarea id="pasteData" rows="8" style="width:100%;padding:10px"
+placeholder="Silahkan Paste data PSB dari Admin di sini, lalu klik isi otomatis..."></textarea>
+
+<button onclick="isiOtomatis()">⚡ ISI OTOMATIS</button>
+
+<label>PSB (Lokasi)</label>
+<input id="psb" placeholder="Contoh: Tegal Angus / Slawi / Brebes">
+
+<hr>
+
+<h3>DATA DIRI PELANGGAN BARU</h3>
+
+<label>Nama (Sesuai KTP)</label>
+<input id="nama">
+
+<label>No KTP</label>
+<input id="ktp">
+
+<label>Alamat Pemasangan</label>
+<input id="alamat">
+
+<div class="row">
+    <div class="col">
+        <label>RT</label>
+        <input id="rt">
+    </div>
+    <div class="col">
+        <label>RW</label>
+        <input id="rw">
+    </div>
+</div>
+
+<label>Kelurahan</label>
+<input id="kelurahan">
+
+<label>Kecamatan</label>
+<input id="kecamatan">
+
+<label>No HP</label>
+<input id="hp">
+
+<label>Email</label>
+<input id="email">
+
+<hr>
+
+<label>Paket Berlangganan</label>
+<input id="paket">
+
+<label>VLAN</label>
+<input id="vlan">
+
+<label>Redaman</label>
+<input id="redaman">
+
+<label>Teknisi</label>
+<input id="teknisi">
+
+<label>Sales</label>
+<input id="sales">
+
+<label>Rencana Pemasangan</label>
+<input id="rencana" placeholder="Contoh: Hari ini / Besok / 20 Januari 2026">
+
+<label>Titik Koordinat (Tikor / Code Plus)</label>
+<input id="tikor" placeholder="WJGR+3P8 Kp. Melayu Melayu, Kabupaten Tangerang, Banten">
+
+<button onclick="simpan()">💾 SIMPAN & LIHAT HASIL</button>
+<button class="copy" onclick="copyHasil()">📋 COPY HASIL</button>
+<button class="print" onclick="window.print()">🖨️ PRINT</button>
+
+<div id="hasil"></div>
+
+</div>
+
+<script>
+let teksWA = "";
+let teksPrint = "";
+
+function simpan(){
+
+// ====== VERSI WHATSAPP (BOLD) ======
+teksWA = `
+PSB : *${psb.value}*
+
+*FORMULIR CALON PELANGGAN*
+PT. Fortunet Milennia Sukses
+
+*DATA DIRI PELANGGAN BARU*
+------------------------------------------------------------------
+
+Nama Sesuai KTP     : *${nama.value}*
+No KTP              : *${ktp.value}*
+Alamat Pemasangan   : *${alamat.value}*
+RT / RW             : *${rt.value} / ${rw.value}*
+Kelurahan           : *${kelurahan.value}*
+Kecamatan           : *${kecamatan.value}*
+No HP               : *${hp.value}*
+Email               : *${email.value}*
+
+*DATA LAYANAN*
+------------------------------------------------------------------
+Paket Berlangganan  : *${paket.value}*
+VLAN                : *${vlan.value}*
+Redaman             : *${redaman.value}*
+Teknisi             : *${teknisi.value}*
+Sales               : *${sales.value}*
+Rencana Pasang      : *${rencana.value}*
+Tikor               : *${tikor.value}*
+`;
+
+// ====== VERSI PRINT (BERSIH) ======
+teksPrint = `
+PSB : ${psb.value}
+
+FORMULIR CALON PELANGGAN
+PT. Fortunet Milennia Sukses
+
+DATA DIRI PELANGGAN BARU
+-----------------------------------------
+
+Nama Sesuai KTP     : ${nama.value}
+No KTP              : ${ktp.value}
+Alamat Pemasangan   : ${alamat.value}
+RT / RW             : ${rt.value} / ${rw.value}
+Kelurahan           : ${kelurahan.value}
+Kecamatan           : ${kecamatan.value}
+No HP               : ${hp.value}
+Email               : ${email.value}
+
+DATA LAYANAN
+-----------------------------------------
+Paket Berlangganan  : ${paket.value}
+VLAN                : ${vlan.value}
+Redaman             : ${redaman.value}
+Teknisi             : ${teknisi.value}
+Sales               : ${sales.value}
+Rencana Pasang      : ${rencana.value}
+Tikor               : ${tikor.value}
+`;
+
+// TAMPILKAN UNTUK PRINT
+hasil.style.display = "block";
+hasil.textContent = teksPrint;
+}
+
+// COPY KE WHATSAPP
+function copyHasil(){
+    if(!teksWA){
+        alert("Klik SIMPAN dulu sebelum copy");
+        return;
+    }
+
+    // Fallback universal (PASTI BISA DI ANDROID)
+    const temp = document.createElement("textarea");
+    temp.value = teksWA;
+    document.body.appendChild(temp);
+    temp.select();
+    temp.setSelectionRange(0, 99999); // support Android
+    document.execCommand("copy");
+    document.body.removeChild(temp);
+
+    alert("✅ Data berhasil di-copy, siap dikirim ke WhatsApp");
+}
+function ambilNilai(teks, label){
+    const regex = new RegExp(label + "\\s*:\\s*(.+)", "i");
+    const hasil = teks.match(regex);
+    return hasil ? hasil[1].trim() : "";
+}
+
+function isiOtomatis(){
+    const teks = document.getElementById("pasteData").value;
+    if(!teks){
+        alert("Paste data dulu");
+        return;
+    }
+
+    // ===== DATA DIRI =====
+    nama.value       = ambilNilai(teks, "Nama");
+    ktp.value        = ambilNilai(teks, "No KTP");
+    alamat.value     = ambilNilai(teks, "Alamat Pemasangan");
+    rt.value         = ambilNilai(teks, "RT");
+    rw.value         = ambilNilai(teks, "RW");
+    kelurahan.value  = ambilNilai(teks, "Kelurahan");
+    kecamatan.value  = ambilNilai(teks, "Kecamatan");
+
+    // ===== KONTAK =====
+    hp.value = ambilNilai(teks, "No HP")
+        .replace(/[\/,|]/g, " / ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    email.value      = ambilNilai(teks, "Email");
+
+    // ===== LAYANAN =====
+    paket.value      = ambilNilai(teks, "Paket");
+    rencana.value    = ambilNilai(teks, "Rencana Pemasangan");
+
+    alert("✅ Semua data berhasil diisi otomatis");
+}
+</script>
+
+</body>
+</html>
